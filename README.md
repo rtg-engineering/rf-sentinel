@@ -10,13 +10,13 @@
 
 RF Sentinel listens across Bluetooth, WiFi, Zigbee/802.15.4, TPMS and other sub-GHz activity, and wider SDR-observed bands. It turns raw signals into one picture of the devices in your environment, learns what normal looks like, and explains changes with evidence an engineer can check.
 
-**[Request a demo or evaluation license →](https://rtgspectrum.com/contact/)** · [Assessment pilot](docs/pilot.md) · [Evaluation guide](docs/evaluation.md) · [Try it without hardware](#try-it-yourself) · [Product page](https://rtgspectrum.com/rf-sentinel/)
+**[Request a demo or evaluation license →](https://rtgspectrum.com/contact/?topic=RF%20Sentinel%20demo%20or%20evaluation&source=github-rf-sentinel)** · [Editions and SDK](#editions-and-sdk) · [Assessment pilot](docs/pilot.md) · [Evaluation guide](docs/evaluation.md) · [Try it without hardware](#try-it-yourself) · [Product page](https://rtgspectrum.com/rf-sentinel/)
 
 ![RF Sentinel Analyst: baseline, change, investigate, explain, evidence](docs/media/rf-sentinel-analyst-walkthrough.gif)
 
 <sub>Shipped dashboard on synthetic replay: set a baseline, new activity arrives, the Analyst explains what changed and links each finding to the detections behind it.</sub>
 
-**On this page:** [Why](#why-teams-use-rf-sentinel) · [Who it is for](#who-it-is-for) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Compare](#how-it-compares) · [Proof](#proven-with-evidence) · [Tour](#product-tour) · [Try it](#try-it-yourself) · [Work with RTG](#working-with-rtg) · [Technical reference](#technical-reference)
+**On this page:** [Why](#why-teams-use-rf-sentinel) · [Who it is for](#who-it-is-for) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Compare](#how-it-compares) · [Proof](#proven-with-evidence) · [Tour](#product-tour) · [Try it](#try-it-yourself) · [Editions and SDK](#editions-and-sdk) · [Work with RTG](#working-with-rtg) · [Technical reference](#technical-reference)
 
 ## Why teams use RF Sentinel
 
@@ -153,6 +153,37 @@ docker compose -f docker-compose.demo.yml up --build
 
 Open `http://127.0.0.1:8080`. Use `RF_SENTINEL_DEMO_PORT=8081` if port 8080 is busy. You will see the detection table fill across protocol families, along with RF health metrics, WiFi AP/station topology, and 2.4 GHz activity. **Analytics** opens pattern-of-life review. **Investigate** sets a baseline and reports what changed. See [`docs/demo.md`](docs/demo.md) for the full workflow.
 
+## Editions and SDK
+
+This repository is the **public demonstration**: run the real dashboard on synthetic replay, read the source, and evaluate the approach. Live collection, the SDK, and production use come with a commercial license.
+
+| Capability | Public demonstration (this repo) | Licensed station | RF Sentinel Command |
+|---|---|---|---|
+| Hardware-free demo | Included | Included | Included |
+| Live collection rights | Not granted by the public license | Licensed | Licensed |
+| Analyst and agent missions | Synthetic demo | Licensed local use | Licensed local use |
+| Distributed monitoring | Scripted fleet simulation | Not included | Commercial development; scoped evaluation |
+| SDK (C, C++, Python, Rust) | Documentation only | Read-only API, by evaluation agreement | Read-only API including hub history and incidents, by evaluation agreement |
+| License | Demonstration grant | Signed license file | Signed license file with station limits |
+| Production use | Not granted | By written agreement | By written agreement and validated scope |
+
+Editions and terms are agreed in writing; no prices are published. Licensed station and Command editions are proposed scopes, confirmed per evaluation. The same table, kept current, is on the [product page](https://rtgspectrum.com/rf-sentinel/#evaluation).
+
+### RF Sentinel SDK
+
+Put RF Sentinel observations, health, incidents and evidence-backed assessments into your own application through a versioned, read-only API:
+
+- C, C++17, Python 3.10+ and Rust clients, one contract tested identically in every language
+- Linux x86_64 and aarch64, tested on Ubuntu 24.04
+- Signed, checksummed releases with an SBOM
+- Provided under a written evaluation agreement; not a public download
+
+**[RF Sentinel SDK →](https://rtgspectrum.com/rf-sentinel/sdk/)** · **[Request an SDK integration evaluation →](https://rtgspectrum.com/contact/?topic=RF%20Sentinel%20SDK%20evaluation&source=github-rf-sentinel)**
+
+### RF Sentinel Command
+
+Coordinated monitoring across authorized sensor stations: station registration, remote mission brokering and shared incident history. Command is in commercial development and is shown publicly as a simulated fleet demonstration. **[About Command →](https://rtgspectrum.com/rf-sentinel/#command)** · **[Discuss a Command evaluation →](https://rtgspectrum.com/contact/?topic=RF%20Sentinel%20Command%20evaluation&source=github-rf-sentinel)**
+
 ## Which RTG tool do I need?
 
 RF Sentinel is part of the RTG Spectrum product family.
@@ -160,6 +191,7 @@ RF Sentinel is part of the RTG Spectrum product family.
 | Need | RTG product |
 |---|---|
 | Know which wireless devices are around and what changed | **RF Sentinel** (this repository) |
+| Use RF Sentinel results inside your own software | [RF Sentinel SDK](https://rtgspectrum.com/rf-sentinel/sdk/) (commercial) |
 | Measure LTE/5G cells, neighbors, and coverage | [Cellular Survey](https://rtgspectrum.com/cellular-survey/) |
 | Survey WiFi environments, including HaLow | [AirScope](https://rtgspectrum.com/airscope/) |
 | Inspect IQ recordings and spectrum | [SDR-Shark](https://rtgspectrum.com/sdr-shark/) |
@@ -192,7 +224,7 @@ Scope and pricing follow a short discovery call. **[What the pilot includes →]
 - **Custom protocols and features.** New receiver plugins, reports, and deployment packaging for your mission.
 - **Roadmap partnership.** Help shape real execution of approved collection actions, and multi-site fleet monitoring. These are on the roadmap and not yet shipped.
 
-**[Contact RTG to discuss your RF environment →](https://rtgspectrum.com/contact/)**
+**[Contact RTG to discuss your RF environment →](https://rtgspectrum.com/contact/?topic=Commercial%20evaluation&source=github-rf-sentinel)**
 
 More from RTG Spectrum:
 
@@ -374,4 +406,4 @@ RF Sentinel is proprietary software of RTG LLC; see [`LICENSE`](LICENSE). You ma
 
 Some plugins are distributed under separate open-source licenses. In particular, `rf_platform/plugins/bluetooth-classic` is a GPLv3 submodule based on [`bsnet/btsniffer`](https://github.com/bsnet/btsniffer). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-For licensing, evaluation, and integration, [contact RTG](https://rtgspectrum.com/contact/).
+For licensing, evaluation, and integration, [contact RTG](https://rtgspectrum.com/contact/?topic=Commercial%20evaluation&source=github-rf-sentinel).
