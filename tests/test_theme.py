@@ -12,7 +12,7 @@ PAGES = ("index.html", "fleet.html", "agent.html")
 COMMERCIAL_LINKS = {
     "https://rtgspectrum.com/rf-sentinel/#command": "Command",
     "https://rtgspectrum.com/contact/?topic=RF%20Sentinel%20Aircraft%20%28ADS-B%29&amp;source=rf-sentinel-demo-ui": "Aircraft",
-    "https://rtgspectrum.com/contact/?topic=RF%20Sentinel%20Model%20Studio&amp;source=rf-sentinel-demo-ui": "Model Studio",
+    "https://rtgspectrum.com/rf-sentinel/#model-studio": "Model Studio",
 }
 
 

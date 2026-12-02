@@ -149,9 +149,9 @@ These results measure the platform on synthetic replay. They do not measure live
 |---|
 | [![RF Sentinel pattern-of-life analytics modal](docs/media/rf-sentinel-public-demo-analytics.png)](docs/media/rf-sentinel-public-demo-analytics.png) |
 
-| Live multi-protocol scan | Protocol group settings |
+| BT/BLE scan dashboard (synthetic replay) | Protocol group settings |
 |---|---|
-| [![RF Sentinel live BT/BLE scan dashboard](docs/media/rf-sentinel-full-scan.jpg)](docs/media/rf-sentinel-full-scan.jpg) | [![RF Sentinel protocol group settings](docs/media/rf-sentinel-protocol-settings.jpg)](docs/media/rf-sentinel-protocol-settings.jpg) |
+| [![RF Sentinel BT/BLE scan dashboard on the public demo (synthetic replay)](docs/media/rf-sentinel-full-scan.jpg)](docs/media/rf-sentinel-full-scan.jpg) | [![RF Sentinel protocol group settings](docs/media/rf-sentinel-protocol-settings.jpg)](docs/media/rf-sentinel-protocol-settings.jpg) |
 
 | Bluetooth Classic scan configuration |
 |---|
