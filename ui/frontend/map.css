@@ -53,7 +53,7 @@
 @media (max-width: 600px) {
   .rsm-bar.maplibregl-ctrl { gap: 4px; padding: 3px; }
   .rsm-bar button { padding: 4px 8px; font-size: 12px; }
-  .rsm-bar button small { display: none; }  /* the button's title still says "low zoom" */
+  .rsm-bar button small { display: none; }
   .rsm-offline { font-size: 0; padding: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
 }
 

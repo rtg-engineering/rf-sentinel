@@ -26,14 +26,14 @@
   const GIBS_TILES = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg";
   const GIBS_ATTRIBUTION = "Satellite imagery: NASA GIBS / Blue Marble";
   const KEY = "rf-sentinel-basemap";
-  const BASEMAPS = [["street", "Street", ""], ["satellite", "Satellite", "low zoom"]];
+  const BASEMAPS = [["satellite", "Satellite", ""], ["street", "Street", ""]];
   const FETCH_TIMEOUT_MS = 8000;
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const theme = () => (window.rsTheme ? rsTheme.get() : document.documentElement.dataset.theme === "light" ? "light" : "dark");
   const token = (name, fallback) => (window.rsTheme && rsTheme.token(name)) || fallback;
   function savedBasemap() {
-    try { const v = localStorage.getItem(KEY); return v === "satellite" ? "satellite" : "street"; } catch (e) { return "street"; }
+    try { const v = localStorage.getItem(KEY); return v === "street" ? "street" : "satellite"; } catch (e) { return "satellite"; }
   }
   function saveBasemap(v) {
     try { localStorage.setItem(KEY, v); } catch (e) { /* no storage: the choice lasts this page */ }
@@ -211,7 +211,7 @@
       },
       setBasemap(v) {
         if (v === h.basemap) return;
-        h.basemap = v === "satellite" ? "satellite" : "street";
+        h.basemap = v === "street" ? "street" : "satellite";
         saveBasemap(h.basemap);
         bar.sync();
         load();
