@@ -1208,9 +1208,11 @@
         background: var(--surface-2);
       }
 
+      /* The ::before chevron is a grid item too, so it gets its own narrow first column; without it the chevron
+         took the wide name column and pushed the AP name one column to the right. */
       .wifi-network-row summary {
         display: grid;
-        grid-template-columns: minmax(170px, 1.2fr) auto auto auto auto;
+        grid-template-columns: 20px minmax(170px, 1.2fr) auto auto auto auto;
         align-items: center;
         gap: 10px;
         padding: 10px 12px;
@@ -1260,7 +1262,7 @@
 
       @media (max-width: 760px) {
         .wifi-network-row summary {
-          grid-template-columns: 1fr auto;
+          grid-template-columns: 20px minmax(0, 1fr) auto;
         }
 
         .wifi-network-detail.optional {
@@ -3592,8 +3594,12 @@
       }
 
       function age(ts) {
+        // Compact units: a row last heard days ago reads "9d", not "823592s", which also overflowed the WiFi Map rows.
         const seconds = Math.max(0, Math.round(Date.now() / 1000 - Number(ts || 0)));
-        return `${seconds}s`;
+        if (seconds < 90) return `${seconds}s`;
+        if (seconds < 90 * 60) return `${Math.round(seconds / 60)}m`;
+        if (seconds < 48 * 3600) return `${Math.round(seconds / 3600)}h`;
+        return `${Math.round(seconds / 86400)}d`;
       }
 
       function patternScore(row) {
