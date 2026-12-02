@@ -43,7 +43,9 @@ class MapModuleTest(unittest.TestCase):
         self.assertIn("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/", js)
         self.assertIn("Satellite imagery: NASA GIBS / Blue Marble", js)
         self.assertRegex(js, r"maxzoom: 8\b")
-        self.assertIn("low zoom", js)
+        # satellite is the default basemap (a saved "street" choice is kept), with no "low zoom" label
+        self.assertIn('return v === "street" ? "street" : "satellite"', js)
+        self.assertNotIn("low zoom", js.split("const BASEMAPS", 1)[1].split("\n", 1)[0])
         # the basemap choice is remembered per browser and survives storage being unavailable
         self.assertRegex(js, r"try\s*\{\s*const v = localStorage\.getItem\(KEY\)")
         self.assertRegex(js, r"try\s*\{\s*localStorage\.setItem\(KEY")
