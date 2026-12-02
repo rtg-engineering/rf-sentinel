@@ -137,7 +137,7 @@ These results measure the platform on synthetic replay. They do not measure live
 
 | Fleet map (simulated) | Commercial edition: RF Sentinel Command |
 |---|---|
-| [![RF Sentinel simulated fleet map: nodes, fixes and uncertainty circles](docs/media/rf-sentinel-fleet-map.png)](docs/media/rf-sentinel-fleet-map.png) | [![RF Sentinel Command hub from the commercial edition, with fixture data](docs/media/rf-sentinel-commercial-command.png)](docs/media/rf-sentinel-commercial-command.png) |
+| [![RF Sentinel simulated fleet map: nodes, fixes and uncertainty circles](docs/media/rf-sentinel-fleet-map.png)](docs/media/rf-sentinel-fleet-map.png) | [![RF Sentinel Command hub from the commercial edition, with fixture data](docs/media/rf-sentinel-command-commercial-edition.png)](docs/media/rf-sentinel-command-commercial-edition.png) |
 
 <sub>Right: the Command hub from the commercial edition, shown with fixture data. It is not part of this repository; Command is in commercial development. See [About Command](https://rtgspectrum.com/rf-sentinel/#command).</sub>
 
