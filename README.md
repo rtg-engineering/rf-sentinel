@@ -127,6 +127,20 @@ These results measure the platform on synthetic replay. They do not measure live
 
 ![RF Sentinel operator walkthrough](docs/media/rf-sentinel-operator-walkthrough.gif)
 
+**Dark and light themes.** Every page shares one theme, dark by default, with a light theme one click away in the sidebar; the choice is remembered per browser.
+
+| Dashboard, dark theme | Dashboard, light theme |
+|---|---|
+| [![RF Sentinel dashboard in the dark theme on the public demo replay](docs/media/rf-sentinel-public-demo-dashboard.png)](docs/media/rf-sentinel-public-demo-dashboard.png) | [![RF Sentinel dashboard in the light theme on the public demo replay](docs/media/rf-sentinel-dashboard-light.png)](docs/media/rf-sentinel-dashboard-light.png) |
+
+**Fleet map (simulated) and the commercial edition.** The Fleet view plays a scripted scenario: synthetic nodes and devices, no radio used ([GIF](docs/media/rf-sentinel-fleet-simulated.gif) · [MP4](docs/media/rf-sentinel-fleet-simulated.mp4)). Maps use OpenFreeMap street styles (OpenStreetMap data) or NASA Blue Marble satellite imagery, follow the theme, and still draw every marker offline.
+
+| Fleet map (simulated) | Commercial edition: RF Sentinel Command |
+|---|---|
+| [![RF Sentinel simulated fleet map: nodes, fixes and uncertainty circles](docs/media/rf-sentinel-fleet-map.png)](docs/media/rf-sentinel-fleet-map.png) | [![RF Sentinel Command hub from the commercial edition, with fixture data](docs/media/rf-sentinel-commercial-command.png)](docs/media/rf-sentinel-commercial-command.png) |
+
+<sub>Right: the Command hub from the commercial edition, shown with fixture data. It is not part of this repository; Command is in commercial development. See [About Command](https://rtgspectrum.com/rf-sentinel/#command).</sub>
+
 | Public demo replay | Detection table population | WiFi AP / station topology |
 |---|---|---|
 | [![RF Sentinel public demo replay dashboard](docs/media/rf-sentinel-public-demo.gif)](docs/media/rf-sentinel-public-demo.gif) | [![RF Sentinel public demo table filling with synthetic detections](docs/media/rf-sentinel-public-demo-table.gif)](docs/media/rf-sentinel-public-demo-table.gif) | [![RF Sentinel public demo WiFi topology](docs/media/rf-sentinel-public-demo-wifi-topology.png)](docs/media/rf-sentinel-public-demo-wifi-topology.png) |

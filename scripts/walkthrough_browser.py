@@ -24,7 +24,7 @@ CAPTION_JS = """([step, title, body]) => {
   if (!el) {
     el = document.createElement('div'); el.id = 'walkthroughCaption';
     el.style.cssText = 'position:fixed;bottom:22px;z-index:99999;padding:14px 20px 15px;border-radius:16px;pointer-events:none;' +
-      'background:rgba(15,22,52,.92);color:#eef1fb;border:1px solid rgba(160,174,235,.25);' +
+      'background:rgba(17,24,58,.97);color:#eef1fb;border:1px solid rgba(160,174,235,.25);' +
       'box-shadow:0 24px 60px -20px rgba(0,0,0,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);' +
       'font:600 20px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em';
     document.body.appendChild(el);
