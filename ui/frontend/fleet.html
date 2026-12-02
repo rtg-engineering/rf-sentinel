@@ -5,82 +5,122 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RF Sentinel Fleet</title>
 <meta name="description" content="Many RF Sentinel nodes, one picture: the fleet cues, locates, tracks and alerts together.">
+<script>(function(){var t="dark";try{if(localStorage.getItem("rf-sentinel-theme")==="light")t="light"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="stylesheet" href="/theme.css">
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/map.css">
 <style>
-:root { --bg: #05080d; --panel: rgba(13, 20, 29, .86); --line: rgba(148, 170, 196, .16); --ink: #e9f0f7; --muted: #8fa1b5; --faint: #5c6d80;
-  --a: #8b5cf6; --b: #22d3ee; --c: #34d399; --warn: #f5a524; --bad: #f2555a; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.brand { display: flex; gap: 10px; align-items: center; font-weight: 700; }
-.brand small { color: var(--muted); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; display: block; }
+@media (max-width: 1199px) { .app { height: calc(100vh - var(--rs-bar-h)); min-height: 560px; } }
+.app > .rs-head { padding: 14px 20px 12px; border-bottom: 1px solid var(--line); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; background: rgba(255,255,255,.02); white-space: nowrap; }
-.chip b { color: var(--ink); }
-.chip.sim { color: var(--warn); border-color: rgba(245, 165, 36, .5); }
-.chip a { color: var(--b); }
-label.chip { cursor: pointer; }
-.main { display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
-@media (max-width: 900px) { .main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } }
-#map { position: relative; min-height: 300px; background: #0a1118; }
-.say { position: absolute; left: 16px; top: 16px; right: 16px; max-width: 640px; z-index: 2; pointer-events: none;
-  background: rgba(6, 10, 16, .82); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(10px); }
-.say .k { font: 600 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--b); }
-.say .k.alert { color: var(--bad); } .say .k.cover { color: var(--warn); } .say .k.cue { color: var(--a); } .say .k.locate { color: var(--c); }
-.say .txt { font-size: 15px; margin-top: 2px; }
-.legend { position: absolute; left: 16px; bottom: 16px; z-index: 2; background: rgba(6,10,16,.82); border: 1px solid var(--line); border-radius: 12px;
-  padding: 8px 10px; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: auto auto; gap: 3px 12px; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-aside { border-left: 1px solid var(--line); display: grid; grid-template-rows: auto auto 1fr; min-height: 0; background: rgba(8, 12, 18, .6); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; }
-.stat { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
-.stat span { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
-.stat strong { font-size: 20px; font-variant-numeric: tabular-nums; }
-.nodes { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 6px; }
-.node { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
-.node .d { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); flex: none; }
-.node.off .d { background: #55606c; box-shadow: none; }
+label.chip { cursor: pointer; color: var(--ink); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+@media (max-width: 900px) {
+  .app { height: auto; min-height: 0; }
+  .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: 55vh auto; }
+  footer { position: sticky; bottom: 0; z-index: 3; background: var(--surface-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+}
+#map { position: relative; min-height: 300px; background: var(--map-bg); }
+/* labels drawn as HTML markers (map.css): fix names under their dot, "outside" notes with the entity's colour */
+.rsm-mk.label .rsm-label { border-color: color-mix(in srgb, var(--c, var(--line-2)) 55%, transparent); }
+.rsm-mk.label.outside { width: auto; height: auto; }  /* sized by its text, so the marker anchor grows it outward */
+.rsm-mk.label.outside .rsm-label { position: static; transform: none; display: block; max-width: 220px; color: var(--ink); font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--c), 0 2px 8px rgba(0, 0, 0, .22); padding-left: 9px; }
+@media (max-width: 600px) { .rsm-mk.label.outside .rsm-label { max-width: 150px; } }
+.say { position: absolute; left: 16px; top: 16px; right: 300px; max-width: 640px; z-index: 2; pointer-events: none;
+  background: var(--surface-glass); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.say .k { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--info); }
+.say .k.alert { color: var(--bad); } .say .k.cover { color: var(--warn); } .say .k.cue { color: var(--accent); } .say .k.locate { color: var(--ok); }
+.say .txt { font-size: 15px; margin-top: 3px; color: var(--ink); }
+.legend { position: absolute; left: 16px; bottom: 16px; z-index: 2; background: var(--surface-glass); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 12px; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: auto auto; gap: 4px 14px; margin: 0;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.legend span { display: inline-flex; align-items: center; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+aside { border-left: 1px solid var(--line); display: grid; grid-template-rows: auto auto 1fr; min-height: 0; background: color-mix(in srgb, var(--surface) 72%, transparent); }
+@media (max-width: 900px) { aside { border-left: 0; border-top: 1px solid var(--line); } }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px; }
+.stat { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--surface-2); min-width: 0; }
+.stat span { display: block; font-size: 11.5px; color: var(--muted); }
+.stat strong { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.nodes { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 7px; }
+.node { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; min-width: 0; }
+.node .d { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); flex: none; }
+.node.off .d { background: var(--faint); box-shadow: none; }
 .node .p { font: 11px var(--mono); color: var(--muted); }
-.node .task { color: var(--a); font-size: 11.5px; }
-.feed { overflow: auto; padding: 4px 12px 12px; border-top: 1px solid var(--line); }
-.feed h3 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 10px 0 6px; }
-.dec { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; transition: border-color .2s, opacity .2s; }
-.dec:hover { border-color: rgba(139, 92, 246, .6); }
-.dec.future { opacity: .32; }
-.dec .h { display: flex; justify-content: space-between; font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--b); }
-.dec.alert .h { color: var(--bad); } .dec.cover .h { color: var(--warn); } .dec.cue .h { color: var(--a); } .dec.locate .h { color: var(--c); }
-.dec.alert { border-color: rgba(242, 85, 90, .45); }
-.dec .t { color: var(--muted); }
-footer { border-top: 1px solid var(--line); padding: 8px 16px 10px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
-footer button { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-  background: linear-gradient(120deg, var(--a), var(--b)); color: #fff; }
-.speed { display: flex; gap: 4px; }
-.speed button { width: auto; padding: 0 9px; height: 26px; background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 12px; border-radius: 8px; }
-.speed button.on { color: var(--ink); border-color: rgba(139, 92, 246, .7); }
+.node .task { color: var(--accent); font-size: 12px; flex-basis: 100%; padding-left: 17px; }
+.feed { overflow: auto; padding: 4px 14px 14px; border-top: 1px solid var(--line); }
+.feed h3 { font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 12px 0 8px; }
+.dec { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; background: var(--surface-2);
+  transition: border-color .2s, background-color .2s; }
+.dec:hover { border-color: color-mix(in srgb, var(--accent-a) 60%, transparent); }
+.dec .h { display: flex; justify-content: space-between; font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--info); }
+.dec.alert .h { color: var(--bad); } .dec.cover .h { color: var(--warn); } .dec.cue .h { color: var(--accent); } .dec.locate .h { color: var(--ok); }
+.dec.alert { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.dec .t { color: var(--muted); font-size: 13px; margin-top: 2px; }
+/* not yet reached on the timeline: quieter, still readable */
+.dec.future { background: transparent; border-style: dashed; }
+.dec.future .h, .dec.future .t { color: var(--faint); }
+footer { border-top: 1px solid var(--line); padding: 10px 18px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  background: color-mix(in srgb, var(--surface) 80%, transparent); }
+footer > button#play { width: 38px; height: 38px; padding: 0; border-radius: 12px; border: 0; color: var(--on-accent); background: var(--grad); font-size: 14px;
+  box-shadow: 0 10px 24px -14px rgba(110, 110, 250, .9); }
+.speed { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.speed button { padding: 3px 9px; background: transparent; border: 0; color: var(--muted); font-size: 12px; font-weight: 500; border-radius: 7px; }
+.speed button:hover:not(:disabled) { background: var(--surface-3); color: var(--ink); }
+.speed button.on { color: var(--ink); background: var(--surface-3); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-a) 55%, transparent); }
 .track { position: relative; height: 34px; }
-.track input { width: 100%; margin: 0; position: absolute; top: 10px; accent-color: var(--a); }
+.track input { width: 100%; margin: 0; position: absolute; top: 12px; }
 .marks { position: absolute; left: 0; right: 0; top: 0; height: 8px; }
-.marks i { position: absolute; top: 0; width: 3px; height: 8px; border-radius: 2px; background: var(--b); }
-.marks i.alert { background: var(--bad); } .marks i.cover { background: var(--warn); } .marks i.cue { background: var(--a); } .marks i.locate { background: var(--c); }
-.clock { font: 600 13px var(--mono); color: var(--muted); }
-.note { color: var(--faint); font-size: 12px; padding: 0 12px 12px; }
+.marks i { position: absolute; top: 0; width: 3px; height: 8px; border-radius: 2px; background: var(--info); }
+.marks i.alert { background: var(--bad); } .marks i.cover { background: var(--warn); } .marks i.cue { background: var(--accent); } .marks i.locate { background: var(--ok); }
+.clock { font: 600 13px var(--mono); color: var(--muted); white-space: nowrap; }
+.foot-right { display: flex; gap: 10px; align-items: center; }
+.note { color: var(--muted); font-size: 12px; padding: 0 0 12px; }
+@media (max-width: 600px) {
+  .app > .rs-head { padding: 12px 12px 10px; }
+  .chips .chip { white-space: normal; }
+  footer { grid-template-columns: auto minmax(0, 1fr); padding: 10px 12px; }
+  .foot-right { grid-column: 1 / -1; justify-content: space-between; }
+  .legend { left: 10px; bottom: 10px; font-size: 11px; }
+  .say { left: 10px; right: 10px; top: 56px; padding: 9px 12px; border-radius: 14px; }
+  .say .txt { font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .legend { grid-template-columns: auto auto auto; gap: 3px 10px; padding: 7px 10px; }
+}
 </style>
 </head>
-<body>
+<body class="rs rs-shell">
+<nav class="rs-side" aria-label="RF Sentinel">
+  <a class="rs-brand" href="/" aria-label="RF Sentinel dashboard"><span class="rs-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#0b1024" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="3.2" fill="#0b1024" stroke="none"/><path d="M10.2 10.2a8.2 8.2 0 0 0 0 11.6M21.8 10.2a8.2 8.2 0 0 1 0 11.6M6 6a14.1 14.1 0 0 0 0 20M26 6a14.1 14.1 0 0 1 0 20"/></svg></span><span class="rs-brand-name">RF Sentinel</span></a>
+  <div class="rs-nav">
+    <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8.5" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15" width="7" height="5.5" rx="2"/></svg>Dashboard</a>
+    <a href="/agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.4 5.6 1.6-5.6 1.7L12 17.6l-1.9-5.4-5.6-1.7 5.6-1.6z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>Agent</a>
+    <a href="/fleet" class="rs-narrow-only" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>Fleet <span class="rs-tag">sim</span></a>
+    <div class="rs-upsell" role="group" aria-labelledby="rs-upsell-label">
+      <span class="rs-upsell-label" id="rs-upsell-label">Commercial edition</span>
+      <a class="rs-locked" href="https://rtgspectrum.com/rf-sentinel/#command" target="_blank" rel="noopener" aria-describedby="rs-tip-command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="5.5" r="2"/><circle cx="19" cy="5.5" r="2"/><circle cx="12" cy="20" r="2"/><path d="M6.5 7 10 10.2M17.5 7 14 10.2M12 14.6V18"/></svg><span class="rs-locked-name">Command</span><span class="rs-com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg><span>Commercial</span></span><span class="rs-sr"> (commercial edition, opens rtgspectrum.com in a new tab)</span></a>
+      <a class="rs-locked" href="https://rtgspectrum.com/contact/?topic=RF%20Sentinel%20Aircraft%20%28ADS-B%29&amp;source=rf-sentinel-demo-ui" target="_blank" rel="noopener" aria-describedby="rs-tip-aircraft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c.9 0 1.5.8 1.5 1.8v5.1l6.8 4v2l-6.8-2.1v4.1l2.2 1.7v1.6L12 20l-3.7 1v-1.6l2.2-1.7v-4.1l-6.8 2.1v-2l6.8-4V4.6c0-1 .6-1.8 1.5-1.8z"/></svg><span class="rs-locked-name">Aircraft <small>(ADS-B)</small></span><span class="rs-com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg><span>Commercial</span></span><span class="rs-sr"> (commercial edition, opens rtgspectrum.com in a new tab)</span></a>
+      <a class="rs-locked" href="https://rtgspectrum.com/contact/?topic=RF%20Sentinel%20Model%20Studio&amp;source=rf-sentinel-demo-ui" target="_blank" rel="noopener" aria-describedby="rs-tip-models"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 3.5 8 12 12.5 20.5 8z"/><path d="M3.5 12.2 12 16.7l8.5-4.5M3.5 16.2 12 20.7l8.5-4.5"/></svg><span class="rs-locked-name">Model Studio</span><span class="rs-com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg><span>Commercial</span></span><span class="rs-sr"> (commercial edition, opens rtgspectrum.com in a new tab)</span></a>
+      <span hidden id="rs-tip-command">Coordinated monitoring across authorized sensor stations: station registration, remote mission brokering and shared incident history. In commercial development; the Fleet page here is a scripted simulation.</span>
+      <span hidden id="rs-tip-aircraft">Commercial edition only: not part of this public demonstration. Ask RTG about it.</span>
+      <span hidden id="rs-tip-models">Commercial edition only: not part of this public demonstration. Ask RTG about it.</span>
+    </div>
+  </div>
+  <div class="rs-side-foot">
+    <a href="/fleet" class="rs-secondary" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>Fleet demo <span class="rs-tag">simulated</span></a>
+    <button type="button" class="rs-theme" data-rs-theme-toggle role="switch" aria-checked="false" aria-label="Light theme"><svg class="rs-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/></svg><svg class="rs-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2M12 19.2v2M4.8 4.8l1.4 1.4M17.8 17.8l1.4 1.4M2.8 12h2M19.2 12h2M4.8 19.2l1.4-1.4M17.8 6.2l1.4-1.4"/></svg><span class="rs-theme-label">Light theme</span><span class="rs-switch" aria-hidden="true"></span></button>
+  </div>
+</nav>
 <div class="app">
-  <header>
-    <div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-      <circle cx="16" cy="16" r="3.4" fill="url(#g)"/><circle cx="6" cy="9" r="2.4" fill="url(#g)"/><circle cx="26" cy="9" r="2.4" fill="url(#g)"/><circle cx="9" cy="26" r="2.4" fill="url(#g)"/><circle cx="24" cy="25" r="2.4" fill="url(#g)"/>
-      <path d="M6 9 16 16 26 9M9 26 16 16 24 25" stroke="url(#g)" stroke-width="1.2" fill="none" opacity=".6"/></svg>
-      <div>RF Sentinel <small>Fleet</small></div></div>
+  <header class="rs-head">
+    <div class="rs-title"><h1>Fleet</h1><small>Many nodes, one picture · scripted scenario</small></div>
     <div class="chips">
-      <span class="chip sim" id="simChip">SIMULATED FLEET · scripted scenario</span>
+      <span class="chip warn" id="simChip">SIMULATED FLEET · scripted scenario</span>
       <span class="chip" id="scoreChip"></span>
-      <label class="chip"><input type="checkbox" id="truth"> Show true positions</label>
-      <label class="chip"><input type="checkbox" id="satellite"> Satellite</label>
-      <a class="chip" href="/agent">Mission</a><a class="chip" href="/">Dashboard</a>
+      <label class="chip"><input type="checkbox" class="toggle" id="truth"> Show true positions</label>
     </div>
   </header>
   <div class="main">
@@ -88,8 +128,8 @@ footer button { all: unset; cursor: pointer; width: 34px; height: 34px; border-r
       <div class="say" id="say"><div class="k" id="sayK">Fleet coordinator</div><div class="txt" id="sayT">Five nodes listen together. Press play.</div></div>
       <div class="legend">
         <span><i style="background:#f472b6"></i>tracker</span><span><i style="background:#22d3ee"></i>phone / device</span>
-        <span><i style="background:#f2555a"></i>rogue cell</span><span><i style="background:#34d399"></i>node</span>
-        <span><i style="background:transparent;border:1px solid #cbd5e1"></i>uncertainty</span><span><i style="background:#f5a524"></i>vehicle (TPMS)</span>
+        <span><i style="background:#f2555a"></i>rogue cell</span><span><i style="background:var(--ok)"></i>node</span>
+        <span><i style="background:transparent;border:1px solid var(--muted)"></i>uncertainty</span><span><i style="background:#f5a524"></i>vehicle (TPMS)</span>
       </div>
     </div>
     <aside>
@@ -102,11 +142,12 @@ footer button { all: unset; cursor: pointer; width: 34px; height: 34px; border-r
   <footer>
     <button id="play" aria-label="Play">▶</button>
     <div class="track"><div class="marks" id="marks"></div><input type="range" id="scrub" min="0" value="0" aria-label="Scenario time"></div>
-    <div style="display:flex;gap:10px;align-items:center"><span class="clock" id="clock">0:00</span>
+    <div class="foot-right"><span class="clock" id="clock">0:00</span>
       <div class="speed" id="speed"><button data-s="5">5×</button><button data-s="15" class="on">15×</button><button data-s="40">40×</button></div></div>
   </footer>
 </div>
 <script src="/vendor/maplibre-gl.js"></script>
+<script src="/map.js"></script>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -123,15 +164,26 @@ footer button { all: unset; cursor: pointer; width: 34px; height: 34px; border-r
   $("scrub").max = last;
 
   // ---- map --------------------------------------------------------------------------------------------------
-  const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
-  const style = { version: 8, sources: {
-      dark: { type: "raster", tileSize: 256, maxzoom: 16, attribution: "Esri, HERE, Garmin, © OpenStreetMap contributors",
-              tiles: [`${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`] },
-      sat: { type: "raster", tileSize: 256, attribution: "Esri, Maxar, Earthstar Geographics", tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`] } },
-    layers: [{ id: "bg", type: "background", paint: { "background-color": "#0a1118" } },
-             { id: "dark", type: "raster", source: "dark", paint: { "raster-opacity": .9 } },
-             { id: "sat", type: "raster", source: "sat", layout: { visibility: "none" }, paint: { "raster-opacity": .7, "raster-saturation": -.4 } }] };
-  const map = new maplibregl.Map({ container: "map", style, center: [data.site.lon, data.site.lat], zoom: 15.6, pitch: 35, bearing: -12, attributionControl: { compact: true } });
+  // Basemaps (street / satellite), theme swaps and offline handling live in /map.js. The overlays below are re-added
+  // after every style load with the current theme's colours; labels are HTML markers, so no map fonts are needed.
+  const T = (name, fallback) => (window.rsTheme && rsTheme.token(name)) || fallback;  // theme colours for map paint
+  const HALO = () => T("--map-halo", "#0b1024"), INK = () => T("--map-ink", "#eef1fb");
+  const SOURCES = ["coverage", "links", "unc", "trails", "fixes", "truth"];
+  const mapView = rsMap.create("map", { center: [data.site.lon, data.site.lat], zoom: 15.6, pitch: 35, bearing: -12, fitMaxZoom: 17,
+    points: () => data.nodes.map((n) => [n.lon, n.lat]).concat(frames[idx].entities.filter((e) => e.fix).map((e) => [e.fix.lon, e.fix.lat])),
+    overlays: (map, m) => {
+      for (const id of SOURCES) map.addSource(id, m.geojson(id));
+      map.addLayer({ id: "coverage", type: "fill", source: "coverage", paint: { "fill-color": ["get", "c"], "fill-opacity": ["get", "o"] } });
+      map.addLayer({ id: "coverage-line", type: "line", source: "coverage", paint: { "line-color": ["get", "c"], "line-opacity": .4, "line-dasharray": [2, 3] } });
+      map.addLayer({ id: "links", type: "line", source: "links", paint: { "line-color": ["get", "c"], "line-opacity": .4, "line-width": 1.2 } });
+      map.addLayer({ id: "unc", type: "fill", source: "unc", paint: { "fill-color": ["get", "c"], "fill-opacity": .1 } });
+      map.addLayer({ id: "unc-line", type: "line", source: "unc", paint: { "line-color": ["get", "c"], "line-opacity": .65, "line-width": 1.2 } });
+      map.addLayer({ id: "trails", type: "line", source: "trails", paint: { "line-color": ["get", "c"], "line-width": 2.2, "line-opacity": .7 } });
+      map.addLayer({ id: "truth", type: "circle", source: "truth", paint: { "circle-radius": 5, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": INK(), "circle-stroke-width": 1.5 } });
+      map.addLayer({ id: "fixes-glow", type: "circle", source: "fixes", paint: { "circle-radius": ["get", "g"], "circle-color": ["get", "c"], "circle-opacity": .28, "circle-blur": 1 } });
+      map.addLayer({ id: "fixes", type: "circle", source: "fixes", paint: { "circle-radius": ["get", "r"], "circle-color": ["get", "c"], "circle-stroke-color": HALO(), "circle-stroke-width": 2 } });
+    } });
+  const map = mapView.map;
   const circle = (lat, lon, m, steps = 48) => {
     const pts = [];
     for (let i = 0; i <= steps; i++) { const a = (i / steps) * 2 * Math.PI;
@@ -139,54 +191,110 @@ footer button { all: unset; cursor: pointer; width: 34px; height: 34px; border-r
     return pts;
   };
   const fc = (features) => ({ type: "FeatureCollection", features });
-  await new Promise((res) => map.on("load", res));
-  for (const id of ["coverage", "links", "unc", "trails", "fixes", "truth", "nodes", "outside"]) map.addSource(id, { type: "geojson", data: fc([]) });
-  map.addLayer({ id: "coverage", type: "fill", source: "coverage", paint: { "fill-color": ["get", "c"], "fill-opacity": ["get", "o"] } });
-  map.addLayer({ id: "coverage-line", type: "line", source: "coverage", paint: { "line-color": ["get", "c"], "line-opacity": .35, "line-dasharray": [2, 3] } });
-  map.addLayer({ id: "links", type: "line", source: "links", paint: { "line-color": ["get", "c"], "line-opacity": .35, "line-width": 1 } });
-  map.addLayer({ id: "unc", type: "fill", source: "unc", paint: { "fill-color": ["get", "c"], "fill-opacity": .08 } });
-  map.addLayer({ id: "unc-line", type: "line", source: "unc", paint: { "line-color": ["get", "c"], "line-opacity": .55, "line-width": 1 } });
-  map.addLayer({ id: "trails", type: "line", source: "trails", paint: { "line-color": ["get", "c"], "line-width": 2, "line-opacity": .6 } });
-  map.addLayer({ id: "truth", type: "circle", source: "truth", paint: { "circle-radius": 5, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
-  map.addLayer({ id: "fixes-glow", type: "circle", source: "fixes", paint: { "circle-radius": ["get", "g"], "circle-color": ["get", "c"], "circle-opacity": .25, "circle-blur": 1 } });
-  map.addLayer({ id: "fixes", type: "circle", source: "fixes", paint: { "circle-radius": ["get", "r"], "circle-color": ["get", "c"], "circle-stroke-color": "#05080d", "circle-stroke-width": 1.5 } });
-  map.addLayer({ id: "fix-labels", type: "symbol", source: "fixes", layout: { "text-field": ["get", "label"], "text-size": 12, "text-offset": [0, 1.3], "text-anchor": "top" },
-    paint: { "text-color": "#e9f0f7", "text-halo-color": "#05080d", "text-halo-width": 1.5 }, filter: ["==", ["get", "named"], true] });
-  map.addLayer({ id: "nodes-ring", type: "circle", source: "nodes", paint: { "circle-radius": ["get", "ring"], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": ["get", "c"], "circle-stroke-width": 2, "circle-stroke-opacity": .7 } });
-  map.addLayer({ id: "nodes", type: "circle", source: "nodes", paint: { "circle-radius": 8, "circle-color": ["get", "c"], "circle-stroke-color": "#05080d", "circle-stroke-width": 2 } });
-  map.addLayer({ id: "node-labels", type: "symbol", source: "nodes", layout: { "text-field": ["get", "label"], "text-size": 12.5, "text-offset": [0, -1.6], "text-anchor": "bottom", "text-font": ["Open Sans Bold"] },
-    paint: { "text-color": "#e9f0f7", "text-halo-color": "#05080d", "text-halo-width": 1.6 } });
-  map.addLayer({ id: "outside", type: "symbol", source: "outside", layout: { "text-field": ["get", "label"], "text-size": 12 }, paint: { "text-color": ["get", "c"], "text-halo-color": "#05080d", "text-halo-width": 1.5 } });
+  await mapView.ready;
+
+  // HTML markers: nodes (status dot, label, popup), labels for the named fixes, and "outside" notes toward the edge
+  const nodeMarkers = {}, labelMarkers = {};
+  for (const n of data.nodes) {
+    nodeMarkers[n.id] = new maplibregl.Marker({ element: rsMap.markerElement({ label: n.name }) }).setLngLat([n.lon, n.lat]).setPopup(rsMap.popup()).addTo(map);
+  }
+  function syncLabels(wanted) {  // key -> { lngLat, label, c, kind: "fixlabel" | "outside" }
+    for (const [k, w] of Object.entries(wanted)) {
+      let m = labelMarkers[k];
+      if (!m) {
+        m = labelMarkers[k] = new maplibregl.Marker({ element: rsMap.markerElement({ kind: "label", cls: w.kind }), anchor: w.anchor || "center",
+          offset: w.kind === "fixlabel" ? [0, 22] : [0, 0] })
+          .setLngLat(w.lngLat).addTo(map);
+      }
+      m.setLngLat(w.lngLat);
+      m.want = w;
+      const el = m.getElement();
+      el.style.setProperty("--c", w.c);
+      el.querySelector(".rsm-label").textContent = w.label;
+    }
+    for (const k of Object.keys(labelMarkers)) if (!wanted[k]) { labelMarkers[k].remove(); delete labelMarkers[k]; }
+    placeOutside();
+  }
+  // "outside" notes give a direction only, so keep each one on screen: between the narration box and the legend,
+  // pushed in from the edges, still on its side of the map
+  function placeOutside() {
+    const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight, say = $("say"), legend = document.querySelector("#map .legend");
+    const top = say.offsetTop + say.offsetHeight + 8, bottom = (legend ? legend.offsetTop : H) - 8, pad = 10;
+    const boxes = [];
+    for (const m of Object.values(labelMarkers)) {
+      const w = m.want;
+      if (!w || w.kind !== "outside") continue;
+      const el = m.getElement(), bw = el.offsetWidth, bh = el.offsetHeight, a = w.anchor || "center", p = map.project(w.lngLat);
+      const ox = a.endsWith("right") ? -bw : a.endsWith("left") ? 0 : -bw / 2, oy = a.startsWith("bottom") ? -bh : a.startsWith("top") ? 0 : -bh / 2;
+      const x = Math.min(Math.max(p.x + ox, pad), W - pad - bw), y = Math.min(Math.max(p.y + oy, top), Math.max(top, bottom - bh));
+      boxes.push({ m, x, y, bw, bh, ox, oy });
+    }
+    // two notes landing on each other (small maps): step the lower one down a row
+    boxes.sort((a, b) => a.y - b.y);
+    boxes.forEach((b, i) => {
+      for (const o of boxes.slice(0, i)) {
+        if (b.x < o.x + o.bw + 4 && o.x < b.x + b.bw + 4 && b.y < o.y + o.bh + 4 && o.y < b.y + b.bh + 4) b.y = o.y + o.bh + 4;
+      }
+      b.m.setLngLat(map.unproject([b.x - b.ox, b.y - b.oy]));
+    });
+  }
+  map.on("move", placeOutside);
+  map.on("resize", placeOutside);
+  // a fix's details on click (fixes are a map layer, not markers); popup text goes through rsMap.popupHtml, which escapes
+  const fixPopup = rsMap.popup();
+  map.on("click", "fixes", (e) => {
+    const f = e.features && e.features[0];
+    if (!f) return;
+    const p = f.properties;
+    fixPopup.setLngLat(f.geometry.coordinates).setHTML(rsMap.popupHtml({ kicker: "Fix · " + String(p.kind).replace(/_/g, " "), title: p.label,
+      subtitle: "Weighted-centroid estimate from the nodes that heard it (simulated)",
+      rows: [["Uncertainty", "± " + Math.round(p.unc) + " m"], ["Heard by", p.n + (p.n === 1 ? " node" : " nodes")], ["Protocol", p.proto], ["Trail", p.trail + " points"]] })).addTo(map);
+  });
+  map.on("mouseenter", "fixes", () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "fixes", () => { map.getCanvas().style.cursor = ""; });
 
   const center = [data.nodes.reduce((s, n) => s + n.lon, 0) / data.nodes.length, data.nodes.reduce((s, n) => s + n.lat, 0) / data.nodes.length];
   const DIRS = { N: [0, 1], NE: [.7, .7], E: [1, 0], SE: [.7, -.7], S: [0, -1], SW: [-.7, -.7], W: [-1, 0], NW: [-.7, .7] };
+  const ANCHOR = { N: "bottom", NE: "bottom-left", E: "left", SE: "top-left", S: "top", SW: "top-right", W: "right", NW: "bottom-right" };
 
   function draw(i) {
     const f = frames[i];
     const nodeState = Object.fromEntries(f.nodes.map((n) => [n.id, n]));
-    map.getSource("nodes").setData(fc(data.nodes.map((n) => { const st = nodeState[n.id]; const tasked = Object.keys(st.tasks).length > 0;
-      return { type: "Feature", geometry: { type: "Point", coordinates: [n.lon, n.lat] },
-        properties: { c: st.online ? (tasked ? "#a78bfa" : "#34d399") : "#55606c", ring: tasked ? 14 + 4 * Math.sin(i / 2) : 0, label: `${n.name}${st.online ? "" : " (offline)"}` } }; })));
-    map.getSource("coverage").setData(fc(data.nodes.map((n) => ({ type: "Feature", geometry: { type: "Polygon", coordinates: [circle(n.lat, n.lon, 140)] },
-      properties: { c: nodeState[n.id].online ? "#34d399" : "#55606c", o: nodeState[n.id].online ? .04 : .02 } }))));
-    const fixes = [], unc = [], trails = [], links = [], truth = [], outside = [];
+    for (const n of data.nodes) {
+      const st = nodeState[n.id], tasked = Object.keys(st.tasks).length > 0, m = nodeMarkers[n.id], el = m.getElement();
+      const status = st.online ? (tasked ? "tasked" : "online") : "offline";
+      for (const c of ["online", "tasked", "offline"]) el.classList.toggle(c, c === status);
+      el.querySelector(".rsm-label").textContent = `${n.name}${st.online ? "" : " (offline)"}`;
+      const tasks = Object.entries(st.tasks).map(([p, why]) => `${p.toUpperCase()}: ${why}`).join(" · ");
+      m.getPopup().setHTML(rsMap.popupHtml({ status, kicker: "Node · " + (st.online ? (tasked ? "online, tasked" : "online") : "offline"), title: n.name,
+        subtitle: tasks || (st.online ? "Listening on its default bands" : "Not reporting"),
+        rows: [["Listening", st.online ? st.listening.join(" + ").toUpperCase() : "nothing (offline)"], ["Coverage", "≈ 140 m radius"],
+          ["Position", n.lat.toFixed(5) + ", " + n.lon.toFixed(5)], ["Data", "simulated scenario"]] }));
+    }
+    mapView.setData("coverage", fc(data.nodes.map((n) => ({ type: "Feature", geometry: { type: "Polygon", coordinates: [circle(n.lat, n.lon, 140)] },
+      properties: { c: nodeState[n.id].online ? "#34d399" : "#55606c", o: nodeState[n.id].online ? .05 : .02 } }))));
+    const fixes = [], unc = [], trails = [], links = [], truth = [], labels = {};
     for (const e of f.entities) {
       const c = COLORS[e.kind] || "#22d3ee";
       const interesting = ["tracker", "rogue_cell"].includes(e.kind);
       if (e.fix) {
         fixes.push({ type: "Feature", geometry: { type: "Point", coordinates: [e.fix.lon, e.fix.lat] },
-          properties: { c, r: interesting ? 7 : 4.5, g: interesting ? 22 : 0, label: e.label.replace(" (separated from owner)", ""), named: interesting || e.kind === "cell" } });
+          properties: { c, r: interesting ? 7 : 4.5, g: interesting ? 22 : 0, label: e.label.replace(" (separated from owner)", ""), kind: e.kind,
+            unc: e.fix.uncertainty_m, n: e.fix.nodes.length, proto: e.protocol || "", trail: e.trail.length } });
+        if (interesting || e.kind === "cell") labels["f:" + e.key] = { kind: "fixlabel", c, lngLat: [e.fix.lon, e.fix.lat], label: e.label.replace(" (separated from owner)", "") };
         if (interesting || e.kind === "cell") unc.push({ type: "Feature", geometry: { type: "Polygon", coordinates: [circle(e.fix.lat, e.fix.lon, e.fix.uncertainty_m)] }, properties: { c } });
         if (e.trail.length > 1) trails.push({ type: "Feature", geometry: { type: "LineString", coordinates: e.trail.map(([la, lo]) => [lo, la]) }, properties: { c } });
         if (interesting) for (const n of e.fix.nodes) links.push({ type: "Feature", geometry: { type: "LineString", coordinates: [[nodes[n].lon, nodes[n].lat], [e.fix.lon, e.fix.lat]] }, properties: { c } });
         if ($("truth").checked && e.truth) truth.push({ type: "Feature", geometry: { type: "Point", coordinates: [e.truth[1], e.truth[0]] }, properties: {} });
       } else if (e.outside && (interesting || e.protocol === "cellular")) {
         const [dx, dy] = DIRS[e.outside];
-        outside.push({ type: "Feature", geometry: { type: "Point", coordinates: [center[0] + dx * 0.0034, center[1] + dy * 0.0026] },
-          properties: { c, label: `${e.outside} → ${e.label} (outside, distance unknown)` } });
+        // beyond the nodes' ring, in the reported direction, growing outward (direction only: distance is unknown)
+        labels["o:" + e.key] = { kind: "outside", c, anchor: ANCHOR[e.outside], lngLat: [center[0] + dx * 0.0046, center[1] + dy * 0.0035],
+          label: `${e.outside} → ${e.label} (outside, distance unknown)` };
       }
     }
-    for (const [id, feats] of [["fixes", fixes], ["unc", unc], ["trails", trails], ["links", links], ["truth", truth], ["outside", outside]]) map.getSource(id).setData(fc(feats));
+    for (const [id, feats] of [["fixes", fixes], ["unc", unc], ["trails", trails], ["links", links], ["truth", truth]]) mapView.setData(id, fc(feats));
+    syncLabels(labels);
     // side panel
     const located = f.entities.filter((e) => e.fix).length;
     const alerts = data.decisions.filter((d) => d.t <= f.t && d.kind === "alert").length;
@@ -224,8 +332,6 @@ footer button { all: unset; cursor: pointer; width: 34px; height: 34px; border-r
   $("play").addEventListener("click", () => (playing ? stop() : start()));
   $("scrub").addEventListener("input", (e) => { idx = +e.target.value; shown = null; draw(idx); });
   $("truth").addEventListener("change", () => draw(idx));
-  $("satellite").addEventListener("change", (e) => { map.setLayoutProperty("sat", "visibility", e.target.checked ? "visible" : "none");
-    map.setLayoutProperty("dark", "visibility", e.target.checked ? "none" : "visible"); });
   $("speed").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; speed = +b.dataset.s;
     document.querySelectorAll("#speed button").forEach((x) => x.classList.toggle("on", x === b)); if (playing) start(); });
   draw(0);
