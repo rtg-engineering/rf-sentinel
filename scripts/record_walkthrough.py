@@ -65,8 +65,9 @@ def encode(frames: Path, media: Path, name: str = "rf-sentinel-operator-walkthro
     base = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat)]
     run(base + ["-vf", "fps=15,scale=1280:-2:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p",
                 "-crf", "26", "-movflags", "+faststart", str(mp4)])
-    run(base + ["-vf", "fps=6,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];"
-                "[b][p]paletteuse=dither=bayer:bayer_scale=4", str(gif)])
+    # GIF: wide enough to read the dashboard, a palette built from what changes between frames (stays under ~5 MB)
+    run(base + ["-vf", "fps=8,scale=1120:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];"
+                "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", str(gif)])
     return mp4, gif
 
 

@@ -1,0 +1,176 @@
+/* RF Sentinel maps (with /map.js): the basemap bar, markers and popups, on the shared theme's tokens. No URLs here:
+   the basemap sources live in map.js. */
+
+/* ---------------------------------------------------------------- control bar: basemap switch, fit, offline chip */
+.rsm-bar.maplibregl-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-glass);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font: 600 12.5px/1.2 var(--font);
+  pointer-events: auto;
+}
+.rsm-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); }
+.rsm-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12.5px/1.2 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.rsm-bar button small { font-size: 10.5px; font-weight: 500; opacity: 0.8; }
+.rsm-bar button:hover { color: var(--ink); background: var(--surface-3); }
+.rsm-bar button[aria-pressed="true"] { color: var(--on-accent); background: var(--grad); }
+.rsm-bar button[aria-pressed="true"] small { opacity: 0.85; }
+.rsm-bar button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.rsm-bar .rsm-fit { width: 32px; min-height: 32px; padding: 0; justify-content: center; border: 1px solid var(--line); background: var(--surface-2); }
+.rsm-bar .rsm-fit svg { width: 17px; height: 17px; }
+.rsm-offline {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent);
+  white-space: nowrap;
+}
+.rsm-offline[hidden] { display: none; }
+@media (max-width: 600px) {
+  .rsm-bar.maplibregl-ctrl { gap: 4px; padding: 3px; }
+  .rsm-bar button { padding: 4px 8px; font-size: 12px; }
+  .rsm-bar button small { display: none; }  /* the button's title still says "low zoom" */
+  .rsm-offline { font-size: 0; padding: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
+}
+
+/* MapLibre's own controls and attribution, on the theme */
+.maplibregl-map { font-family: var(--font); }
+.maplibregl-ctrl-group { background: var(--surface-glass) !important; border: 1px solid var(--line) !important; border-radius: 10px !important;
+  box-shadow: var(--shadow) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); overflow: hidden; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--line) !important; }
+.maplibregl-ctrl-group button:hover { background: var(--surface-3) !important; }
+:root[data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon,
+:root:not([data-theme]) .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(0.92) hue-rotate(180deg); }
+.maplibregl-ctrl-attrib { background: var(--surface-glass) !important; color: var(--muted) !important; font-size: 11px; }
+.maplibregl-ctrl-attrib a { color: var(--muted) !important; }
+.maplibregl-ctrl-attrib.maplibregl-compact { border-radius: 12px; }
+:root[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+
+/* ---------------------------------------------------------------- markers: a status dot with a label under it */
+/* (MapLibre positions the marker element absolutely; nothing here may change its position property) */
+.rsm-mk { width: 18px; height: 18px; cursor: pointer; font-family: var(--font); z-index: 2; }
+.rsm-mk.label { z-index: 1; }       /* text-only labels sit under the status markers */
+.maplibregl-popup { z-index: 5; }   /* and popups over both */
+.rsm-mk .rsm-dot {
+  --c: var(--info);
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid var(--map-halo);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 24%, transparent), 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+.rsm-mk:hover .rsm-dot { transform: scale(1.12); }
+.rsm-mk.online .rsm-dot { --c: var(--ok); }
+.rsm-mk.stale .rsm-dot { --c: var(--warn); }
+.rsm-mk.offline .rsm-dot { --c: var(--bad); }
+.rsm-mk.sim .rsm-dot { --c: var(--sim); }
+.rsm-mk.tasked .rsm-dot { --c: var(--accent-a); animation: rsm-pulse 1.6s ease-in-out infinite; }
+.rsm-mk .rsm-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 200px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+.rsm-mk .rsm-label:empty { display: none; }
+.rsm-mk.offline .rsm-dot, .rsm-mk.offline .rsm-label { opacity: 0.75; }  /* children: MapLibre sets the marker's own opacity */
+.rsm-mk.offline .rsm-label { color: var(--muted); border-style: dashed; }
+.rsm-mk.offline .rsm-dot { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+/* label only (no dot): sits centred on its point */
+.rsm-mk.label { width: 0; height: 0; cursor: default; }
+.rsm-mk.label .rsm-label { top: 0; transform: translate(-50%, -50%); font-weight: 600; }
+@keyframes rsm-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), 0 2px 6px rgba(0, 0, 0, 0.35); }
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--c) 8%, transparent), 0 2px 6px rgba(0, 0, 0, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { .rsm-mk .rsm-dot { animation: none !important; transition: none; } }
+@media (max-width: 600px) {
+  .rsm-mk { width: 16px; height: 16px; }
+  .rsm-mk .rsm-dot { border-width: 2px; }
+  .rsm-mk .rsm-label { max-width: 132px; font-size: 10.5px; padding: 1px 6px; }
+}
+
+/* ---------------------------------------------------------------- popups: the card style, kicker + details grid */
+.rsm-popup .maplibregl-popup-content {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-lg);
+}
+.rsm-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.rsm-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.rsm-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--surface); }
+.rsm-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.rsm-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.rsm-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--surface); }
+.rsm-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface); }
+.rsm-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
+.rsm-popup .maplibregl-popup-close-button {
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.rsm-popup .maplibregl-popup-close-button:hover { background: var(--surface-2); color: var(--ink); }
+.rsm-pop { --c: var(--info); min-width: 230px; max-width: 320px; padding: 12px 14px 13px; border-left: 3px solid var(--c); font-family: var(--font); }
+.rsm-pop.online { --c: var(--ok); }
+.rsm-pop.stale { --c: var(--warn); }
+.rsm-pop.offline { --c: var(--bad); }
+.rsm-pop.sim { --c: var(--sim); }
+.rsm-pop.tasked { --c: var(--accent); }
+.rsm-kicker { padding-right: 24px; color: var(--c); font: 600 10.5px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.rsm-title { margin-top: 3px; padding-right: 20px; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.rsm-sub { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.rsm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.rsm-field { min-width: 0; padding: 6px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+.rsm-field span { display: block; color: var(--faint); font-size: 10.5px; line-height: 1.2; }
+.rsm-field strong { display: block; margin-top: 2px; color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
