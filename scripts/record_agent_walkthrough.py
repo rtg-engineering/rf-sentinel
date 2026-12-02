@@ -64,8 +64,11 @@ class Frames:
 def record(url: str, out_dir: Path, chromium: str | None) -> Path:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        browser = p.chromium.launch(**({"executable_path": chromium} if chromium else {}))
+        browser = p.chromium.launch(args=["--no-sandbox"], **({"executable_path": chromium} if chromium else {}))
         page = browser.new_page(viewport={"width": 1280, "height": 860})
+        # the dashboard's default dark theme, without the dismissible editions note
+        page.add_init_script("try { localStorage.setItem('rf-sentinel-theme', 'dark'); "
+                             "localStorage.setItem('rf-sentinel-edition-card', 'dismissed'); } catch (e) {}")
         page.goto(url, wait_until="domcontentloaded")
         time.sleep(2)
         page.evaluate("document.getElementById('wf').scrollIntoView()")
@@ -110,8 +113,8 @@ def encode(frames: Path, media: Path, name: str) -> tuple[Path, Path]:
     base = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(frames / "concat.txt")]
     subprocess.run(base + ["-vf", "fps=15,scale=1280:-2:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p",
                            "-crf", "28", "-movflags", "+faststart", str(mp4)], check=True)
-    subprocess.run(base + ["-vf", "fps=5,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];"
-                           "[b][p]paletteuse=dither=bayer:bayer_scale=4", str(gif)], check=True)
+    subprocess.run(base + ["-vf", "fps=5,scale=1000:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
+                           "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", str(gif)], check=True)
     return mp4, gif
 
 
